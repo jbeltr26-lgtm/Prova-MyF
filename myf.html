@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <title>Joc de Gènere: Masculí o Femení</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; background-color: #f4f4f9; padding: 20px; }
+        h1 { color: #333; }
+        
+        /* Contenidors de destí */
+        .drop-zones { display: flex; justify-content: center; gap: 20px; margin-bottom: 30px; }
+        .zone { 
+            width: 250px; height: 150px; border: 3px dashed #bbb; border-radius: 10px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            background-color: white; transition: background 0.3s;
+        }
+        .zone h2 { margin: 0; pointer-events: none; }
+        .zone.over { background-color: #e1f5fe; border-color: #2196f3; }
+
+        /* Paraules per arrossegar */
+        #word-bank { 
+            display: flex; flex-wrap: wrap; justify-content: center; 
+            gap: 10px; max-width: 800px; margin: 0 auto; padding: 20px;
+            background: #fff; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .word { 
+            padding: 10px 20px; background-color: #eee; border: 1px solid #ccc;
+            border-radius: 5px; cursor: grab; font-weight: bold; font-size: 1.1em;
+        }
+        .word:active { cursor: grabbing; }
+
+        /* Missatges */
+        #feedback { margin-top: 20px; font-size: 1.5em; font-weight: bold; min-height: 1.6em; }
+        .success { color: green; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+
+    <h1>Clasifica las palabras: ¿Masculino o Femenino?</h1>
+    
+    <div class="drop-zones">
+        <div class="zone" id="masculino" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)">
+            <h2>MASCULINO</h2>
+        </div>
+        <div class="zone" id="femenino" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)">
+            <h2>FEMENINO</h2>
+        </div>
+    </div>
+
+    <div id="feedback"></div>
+
+    <div id="word-bank">
+        </div>
+
+    <script>
+        const words = [
+            { text: "Libro", gender: "masculino" }, { text: "Mesa", gender: "femenino" },
+            { text: "Coche", gender: "masculino" }, { text: "Silla", gender: "femenino" },
+            { text: "Perro", gender: "masculino" }, { text: "Manzana", gender: "femenino" },
+            { text: "Sol", gender: "masculino" }, { text: "Luna", gender: "femenino" },
+            { text: "Ordenador", gender: "masculino" }, { text: "Puerta", gender: "femenino" },
+            { text: "Gato", gender: "masculino" }, { text: "Ventana", gender: "femenino" },
+            { text: "Lápiz", gender: "masculino" }, { text: "Flor", gender: "femenino" },
+            { text: "Reloj", gender: "masculino" }
+        ];
+
+        const wordBank = document.getElementById('word-bank');
+        const feedback = document.getElementById('feedback');
+
+        // Barrejar i mostrar paraules
+        words.sort(() => Math.random() - 0.5);
+        words.forEach((item, index) => {
+            let div = document.createElement('div');
+            div.className = 'word';
+            div.textContent = item.text;
+            div.draggable = true;
+            div.id = 'word-' + index;
+            div.dataset.gender = item.gender;
+            div.ondragstart = drag;
+            wordBank.appendChild(div);
+        });
+
+        function allowDrop(ev) {
+            ev.preventDefault();
+            ev.target.classList.add('over');
+        }
+
+        function dragLeave(ev) {
+            ev.target.classList.remove('over');
+        }
+
+        function drag(ev) {
+            ev.dataTransfer.setData("text", ev.target.id);
+        }
+
+        function drop(ev) {
+            ev.preventDefault();
+            ev.target.classList.remove('over');
+            let data = ev.dataTransfer.getData("text");
+            let draggedElement = document.getElementById(data);
+            let correctGender = draggedElement.dataset.gender;
+            let targetId = ev.target.id;
+
+            if (targetId === correctGender) {
+                feedback.textContent = "¡Muy bien!";
+                feedback.className = "success";
+                draggedElement.style.display = "none"; // Amaga la paraula encertada
+            } else {
+                feedback.textContent = "Te has equivocado";
+                feedback.className = "error";
+            }
+            
+            // Neteja el missatge després de 1.5 segons
+            setTimeout(() => { feedback.textContent = ""; }, 1500);
+        }
+    </script>
+</body>
+</html>
